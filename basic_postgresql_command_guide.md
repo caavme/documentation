@@ -1,6 +1,6 @@
 # Basic PostgreSQL Command Guide
 
-This guide explains common PostgreSQL commands for creating databases, creating users, assigning permissions, connecting to databases, and performing basic administration.
+This guide explains common PostgreSQL commands for creating databases, creating users, assigning permissions, connecting to databases, and performing basic administration. It includes examples for Linux, Windows PowerShell, SQL Shell, and pgAdmin.
 
 ---
 
@@ -664,6 +664,572 @@ psql -h localhost -U appuser -d appdb
 ```
 
 This keeps the application isolated from other PostgreSQL databases.
+
+---
+
+# Windows PostgreSQL Instructions
+
+This section covers the common PostgreSQL workflow on Windows.
+
+---
+
+## 1. Installing PostgreSQL on Windows
+
+The easiest method is to use the official PostgreSQL Windows installer.
+
+During installation, you will usually be asked to configure:
+
+| Setting | Description |
+|---|---|
+| Installation Directory | Where PostgreSQL will be installed |
+| Data Directory | Where database files will be stored |
+| Password | Password for the default `postgres` admin user |
+| Port | Default is usually `5432` |
+| Locale | Usually leave as default |
+
+Remember the password you set for the `postgres` user. You will need it to log in.
+
+---
+
+## 2. PostgreSQL Tools on Windows
+
+A standard Windows PostgreSQL install usually includes:
+
+| Tool | Purpose |
+|---|---|
+| pgAdmin | Graphical administration tool |
+| SQL Shell / psql | Command-line PostgreSQL shell |
+| Stack Builder | Optional tool for add-ons |
+| PostgreSQL service | Background database server |
+
+---
+
+## 3. Open PostgreSQL from the Start Menu
+
+After installation, open:
+
+```text
+Start Menu > PostgreSQL > SQL Shell (psql)
+```
+
+You will usually be prompted for:
+
+```text
+Server [localhost]:
+Database [postgres]:
+Port [5432]:
+Username [postgres]:
+Password:
+```
+
+For a basic local login, press Enter for the default values until it asks for the password.
+
+Example:
+
+```text
+Server [localhost]: 
+Database [postgres]: 
+Port [5432]: 
+Username [postgres]: 
+Password for user postgres:
+```
+
+After login, you should see something like:
+
+```text
+postgres=#
+```
+
+---
+
+## 4. Add PostgreSQL to the Windows PATH
+
+If `psql` does not work from Command Prompt or PowerShell, PostgreSQL may not be in your Windows PATH.
+
+The default binary folder is usually similar to:
+
+```text
+C:\Program Files\PostgreSQL\16\bin
+```
+
+Your version number may be different.
+
+### Add PostgreSQL to PATH
+
+1. Open the Start Menu.
+2. Search for `Environment Variables`.
+3. Open `Edit the system environment variables`.
+4. Click `Environment Variables`.
+5. Under `System variables`, select `Path`.
+6. Click `Edit`.
+7. Click `New`.
+8. Add the PostgreSQL `bin` folder.
+
+Example:
+
+```text
+C:\Program Files\PostgreSQL\16\bin
+```
+
+9. Click OK on all windows.
+10. Close and reopen Command Prompt or PowerShell.
+
+Test it:
+
+```powershell
+psql --version
+```
+
+---
+
+## 5. Connect Using PowerShell or Command Prompt
+
+Once PostgreSQL is in your PATH, you can connect from PowerShell or Command Prompt.
+
+```powershell
+psql -U postgres -d postgres
+```
+
+Using localhost:
+
+```powershell
+psql -h localhost -U postgres -d postgres
+```
+
+Using a different database and user:
+
+```powershell
+psql -h localhost -U appuser -d appdb
+```
+
+You will be prompted for the user's password.
+
+---
+
+## 6. Create a New Database and User on Windows
+
+Open SQL Shell or run `psql` from PowerShell:
+
+```powershell
+psql -h localhost -U postgres -d postgres
+```
+
+Then run:
+
+```sql
+CREATE USER appuser WITH PASSWORD 'StrongPasswordHere';
+
+CREATE DATABASE appdb OWNER appuser;
+```
+
+Exit:
+
+```sql
+\q
+```
+
+Test the new user:
+
+```powershell
+psql -h localhost -U appuser -d appdb
+```
+
+---
+
+## 7. Using pgAdmin on Windows
+
+pgAdmin is the graphical PostgreSQL management tool.
+
+Open:
+
+```text
+Start Menu > PostgreSQL > pgAdmin
+```
+
+Common tasks in pgAdmin:
+
+| Task | Where |
+|---|---|
+| View servers | Left sidebar |
+| Create database | Right-click Databases |
+| Create user/role | Login/Group Roles |
+| Run SQL commands | Query Tool |
+| Backup database | Right-click database > Backup |
+| Restore database | Right-click database > Restore |
+
+---
+
+## 8. Create a Database in pgAdmin
+
+1. Open pgAdmin.
+2. Expand your PostgreSQL server.
+3. Right-click `Databases`.
+4. Select `Create > Database`.
+5. Enter the database name.
+
+Example:
+
+```text
+appdb
+```
+
+6. Set the owner if needed.
+
+Example owner:
+
+```text
+appuser
+```
+
+7. Click Save.
+
+---
+
+## 9. Create a User in pgAdmin
+
+1. Open pgAdmin.
+2. Expand your PostgreSQL server.
+3. Right-click `Login/Group Roles`.
+4. Select `Create > Login/Group Role`.
+5. On the `General` tab, enter the username.
+
+Example:
+
+```text
+appuser
+```
+
+6. On the `Definition` tab, enter the password.
+7. On the `Privileges` tab, make sure `Can login?` is enabled.
+8. Click Save.
+
+---
+
+## 10. Run SQL Commands in pgAdmin
+
+1. Open pgAdmin.
+2. Select the database.
+3. Click `Query Tool`.
+4. Enter SQL commands.
+
+Example:
+
+```sql
+CREATE TABLE customers (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT UNIQUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+Run the query using the execute button.
+
+---
+
+## 11. Start, Stop, or Restart PostgreSQL on Windows
+
+PostgreSQL runs as a Windows service.
+
+### Using Services
+
+1. Open the Start Menu.
+2. Search for `Services`.
+3. Find a service named similar to:
+
+```text
+postgresql-x64-16
+```
+
+4. Right-click it.
+5. Choose `Start`, `Stop`, or `Restart`.
+
+The version number may be different.
+
+### Using PowerShell as Administrator
+
+List PostgreSQL services:
+
+```powershell
+Get-Service *postgres*
+```
+
+Restart PostgreSQL:
+
+```powershell
+Restart-Service postgresql-x64-16
+```
+
+Stop PostgreSQL:
+
+```powershell
+Stop-Service postgresql-x64-16
+```
+
+Start PostgreSQL:
+
+```powershell
+Start-Service postgresql-x64-16
+```
+
+Replace `postgresql-x64-16` with your actual service name.
+
+---
+
+## 12. Find the PostgreSQL Configuration Files on Windows
+
+The data directory is usually similar to:
+
+```text
+C:\Program Files\PostgreSQL\16\data
+```
+
+Important files:
+
+| File | Purpose |
+|---|---|
+| `postgresql.conf` | Main server configuration |
+| `pg_hba.conf` | Authentication rules |
+| `pg_ident.conf` | User mapping rules |
+
+Common reasons to edit these files:
+
+| File | Common Change |
+|---|---|
+| `postgresql.conf` | Enable remote connections |
+| `pg_hba.conf` | Allow specific users, IPs, or networks |
+
+Restart PostgreSQL after editing configuration files.
+
+---
+
+## 13. Enable Remote Connections on Windows
+
+Only do this when you understand the security impact.
+
+Edit `postgresql.conf` and find:
+
+```text
+#listen_addresses = 'localhost'
+```
+
+Change it to:
+
+```text
+listen_addresses = '*'
+```
+
+Then edit `pg_hba.conf` and add a rule for your network.
+
+Example for a private LAN:
+
+```text
+host    all     all     192.168.1.0/24     scram-sha-256
+```
+
+Restart PostgreSQL after saving changes.
+
+Then connect from another machine:
+
+```powershell
+psql -h 192.168.1.50 -U appuser -d appdb
+```
+
+---
+
+## 14. Windows Backup Commands
+
+Back up a database from PowerShell or Command Prompt:
+
+```powershell
+pg_dump -h localhost -U appuser -d appdb -f C:\Backups\appdb_backup.sql
+```
+
+Custom-format backup:
+
+```powershell
+pg_dump -h localhost -U appuser -d appdb -F c -f C:\Backups\appdb_backup.dump
+```
+
+If the backup folder does not exist, create it first:
+
+```powershell
+New-Item -ItemType Directory -Path C:\Backups
+```
+
+---
+
+## 15. Windows Restore Commands
+
+Restore from a plain SQL backup:
+
+```powershell
+psql -h localhost -U appuser -d appdb -f C:\Backups\appdb_backup.sql
+```
+
+Restore from a custom-format backup:
+
+```powershell
+pg_restore -h localhost -U appuser -d appdb C:\Backups\appdb_backup.dump
+```
+
+For a clean restore, you may create a new empty database first:
+
+```powershell
+psql -h localhost -U postgres -d postgres
+```
+
+Then:
+
+```sql
+CREATE DATABASE appdb_restore OWNER appuser;
+\q
+```
+
+Restore into the new database:
+
+```powershell
+pg_restore -h localhost -U appuser -d appdb_restore C:\Backups\appdb_backup.dump
+```
+
+---
+
+## 16. Windows Example: Full New App Setup
+
+Open PowerShell:
+
+```powershell
+psql -h localhost -U postgres -d postgres
+```
+
+Run:
+
+```sql
+CREATE USER myapp_user WITH PASSWORD 'UseAStrongPasswordHere';
+
+CREATE DATABASE myapp_production OWNER myapp_user;
+
+\c myapp_production
+
+GRANT ALL ON SCHEMA public TO myapp_user;
+
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+GRANT ALL PRIVILEGES ON TABLES TO myapp_user;
+
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+GRANT ALL PRIVILEGES ON SEQUENCES TO myapp_user;
+
+\q
+```
+
+Test the application user:
+
+```powershell
+psql -h localhost -U myapp_user -d myapp_production
+```
+
+---
+
+## 17. Windows Troubleshooting
+
+### `psql` is not recognized
+
+PostgreSQL is probably not in your PATH.
+
+Use the full path:
+
+```powershell
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -d postgres
+```
+
+Or add the PostgreSQL `bin` folder to PATH.
+
+### Cannot connect to server
+
+Make sure the PostgreSQL service is running:
+
+```powershell
+Get-Service *postgres*
+```
+
+Start it if needed:
+
+```powershell
+Start-Service postgresql-x64-16
+```
+
+### Password authentication failed
+
+Confirm the username and password.
+
+For the default admin account, the username is usually:
+
+```text
+postgres
+```
+
+### Port already in use
+
+PostgreSQL commonly uses port `5432`.
+
+Check what is using the port:
+
+```powershell
+netstat -ano | findstr :5432
+```
+
+### pgAdmin opens but server is not connected
+
+Right-click the server in pgAdmin and choose `Connect Server`.
+
+Enter the password for the `postgres` user.
+
+---
+
+## 18. Windows Quick Reference
+
+### Open SQL Shell
+
+```text
+Start Menu > PostgreSQL > SQL Shell (psql)
+```
+
+### Connect from PowerShell
+
+```powershell
+psql -h localhost -U postgres -d postgres
+```
+
+### Create user and database
+
+```sql
+CREATE USER appuser WITH PASSWORD 'StrongPasswordHere';
+CREATE DATABASE appdb OWNER appuser;
+```
+
+### Test login
+
+```powershell
+psql -h localhost -U appuser -d appdb
+```
+
+### Restart PostgreSQL
+
+```powershell
+Restart-Service postgresql-x64-16
+```
+
+### Back up database
+
+```powershell
+pg_dump -h localhost -U appuser -d appdb -f C:\Backups\appdb_backup.sql
+```
+
+### Restore database
+
+```powershell
+psql -h localhost -U appuser -d appdb -f C:\Backups\appdb_backup.sql
+```
 
 ---
 
